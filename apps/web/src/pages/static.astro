@@ -1,0 +1,24 @@
+---
+import Card from "@starter/ui/card.astro";
+import Layout from "@starter/ui/layout.astro";
+import Nav from "@starter/ui/nav.astro";
+import PageHeader from "@starter/ui/page-header.astro";
+
+export const prerender = true;
+
+const builtAt = new Date().toISOString();
+---
+
+<Layout title="Starter · static">
+  <Nav slot="nav" />
+  <PageHeader title="Static page">
+    Prerendered at build time. Served from <code>dist/</code> with zero worker invocations.
+  </PageHeader>
+
+  <Card title="Built at">
+    <p><code>{builtAt}</code></p>
+    <p style="color: var(--starter-muted); font-size: 13px;">
+      Reload — this timestamp won't change. It was frozen in when the app was built.
+    </p>
+  </Card>
+</Layout>

@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "starter-test-micro",
+  "main": "./dist/_worker.js/index.js",
+  "account_id": "YOUR_ACCOUNT_ID",
+  "compatibility_date": "2025-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "routes": [
+    {
+      "pattern": "https://example.com/test-micro/*",
+      "zone_name": "example.com",
+    },
+  ],
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+    },
+  },
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+    // SSR paths for this micro. /test-micro/static is prerendered and served
+    // directly from dist without hitting the worker.
+    "run_worker_first": ["/test-micro", "/test-micro/ssr", "/test-micro/ssr/*"],
+  },
+}

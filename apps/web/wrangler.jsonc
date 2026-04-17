@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "starter-web",
+  "main": "./dist/_worker.js/index.js",
+  "account_id": "YOUR_ACCOUNT_ID",
+  "compatibility_date": "2025-12-01",
+  // `global_fetch_strictly_public` is required for Astro's Cloudflare adapter
+  // SSR to work correctly — without it, self-fetches from the worker (e.g. the
+  // ASSETS binding) break in subtle ways.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Catch-all route. More-specific routes (example.com/api/*, example.com/game/*,
+  // example.com/test-micro/*) win over this one.
+  "routes": [
+    {
+      "pattern": "https://example.com/*",
+      "zone_name": "example.com",
+    },
+  ],
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+    },
+  },
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+    // SSR pages have no HTML file in dist, so they'd 404 before ever reaching
+    // the worker. `run_worker_first` forces the worker to handle these paths.
+    // Prerendered pages (see /static) are not listed here — they're served
+    // straight from dist by the assets binding, skipping the worker entirely.
+    "run_worker_first": ["/", "/ssr", "/ssr/*"],
+  },
+}

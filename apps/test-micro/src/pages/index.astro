@@ -1,0 +1,33 @@
+---
+import type { HelloResponse } from "@starter/types";
+import Card from "@starter/ui/card.astro";
+import Layout from "@starter/ui/layout.astro";
+import Nav from "@starter/ui/nav.astro";
+import PageHeader from "@starter/ui/page-header.astro";
+
+export const prerender = false;
+
+let hello: HelloResponse | null = null;
+let error: string | null = null;
+
+try {
+  const res = await fetch(new URL("/api/hello/test-micro", Astro.url.origin));
+  if (res.ok) hello = (await res.json()) as HelloResponse;
+  else error = `HTTP ${res.status}`;
+} catch (e) {
+  error = e instanceof Error ? e.message : "request failed";
+}
+---
+
+<Layout title="Starter · test-micro">
+  <Nav slot="nav" />
+  <PageHeader title="test-micro">
+    Another Astro worker, mounted at <code>example.com/test-micro/*</code>. Independent
+    deploy, independent worker, same domain.
+  </PageHeader>
+
+  <Card title="API response (SSR)">
+    {error && <p>error: {error}</p>}
+    {hello && <p>{hello.message}</p>}
+  </Card>
+</Layout>

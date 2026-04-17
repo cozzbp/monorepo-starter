@@ -1,0 +1,22 @@
+---
+import Card from "@starter/ui/card.astro";
+import Layout from "@starter/ui/layout.astro";
+import Nav from "@starter/ui/nav.astro";
+import PageHeader from "@starter/ui/page-header.astro";
+
+export const prerender = true;
+
+const builtAt = new Date().toISOString();
+---
+
+<Layout title="Starter · test-micro/static">
+  <Nav slot="nav" />
+  <PageHeader title="test-micro · static">
+    Prerendered at build time. Served from <code>dist/</code> with no worker invocation — not
+    listed in <code>run_worker_first</code>.
+  </PageHeader>
+
+  <Card title="Built at">
+    <p><code>{builtAt}</code></p>
+  </Card>
+</Layout>

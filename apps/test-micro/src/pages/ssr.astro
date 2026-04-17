@@ -1,0 +1,25 @@
+---
+import Card from "@starter/ui/card.astro";
+import Layout from "@starter/ui/layout.astro";
+import Nav from "@starter/ui/nav.astro";
+import PageHeader from "@starter/ui/page-header.astro";
+
+export const prerender = false;
+
+const now = new Date().toISOString();
+const country = Astro.request.headers.get("cf-ipcountry") ?? "—";
+---
+
+<Layout title="Starter · test-micro/ssr">
+  <Nav slot="nav" />
+  <PageHeader title="test-micro · ssr">
+    Rendered per request on the worker. Reload to watch the timestamp tick.
+  </PageHeader>
+
+  <Card title="Rendered at">
+    <p><code>{now}</code></p>
+    <p style="color: var(--starter-muted); font-size: 13px;">
+      CF-IPCountry: <code>{country}</code>
+    </p>
+  </Card>
+</Layout>

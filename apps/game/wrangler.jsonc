@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "starter-game",
+  "account_id": "YOUR_ACCOUNT_ID",
+  "compatibility_date": "2025-12-01",
+  "routes": [
+    {
+      "pattern": "example.com/game/*",
+      "zone_name": "example.com",
+    },
+  ],
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+    },
+  },
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "single-page-application",
+  },
+}

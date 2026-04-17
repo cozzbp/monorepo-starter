@@ -1,0 +1,14 @@
+{
+  "name": "@starter/ui",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./styles.css": "./src/styles.css",
+    "./layout.astro": "./src/layout.astro",
+    "./card.astro": "./src/card.astro",
+    "./nav.astro": "./src/nav.astro",
+    "./nav-link.astro": "./src/nav-link.astro",
+    "./page-header.astro": "./src/page-header.astro"
+  },
+  "scripts": {}
+}

@@ -1,0 +1,118 @@
+:root {
+  --starter-bg: #0b0d12;
+  --starter-fg: #e6e8ee;
+  --starter-muted: #8a92a6;
+  --starter-accent: #7c9cff;
+  --starter-border: #1d2230;
+  --starter-radius: 10px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--starter-bg);
+  color: var(--starter-fg);
+  line-height: 1.5;
+}
+
+a {
+  color: var(--starter-accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.starter-shell {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+
+.starter-header {
+  margin-bottom: 32px;
+}
+
+.starter-header h1 {
+  margin: 0 0 4px;
+  font-size: 28px;
+}
+
+.starter-header p {
+  margin: 0;
+  color: var(--starter-muted);
+}
+
+.starter-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--starter-border);
+  border-radius: var(--starter-radius);
+  padding: 20px 24px;
+  margin-bottom: 16px;
+}
+
+.starter-card-title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  color: var(--starter-muted);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.starter-card-body {
+  font-size: 15px;
+}
+
+.starter-btn {
+  appearance: none;
+  border: 1px solid var(--starter-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--starter-fg);
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.starter-btn:hover {
+  border-color: var(--starter-accent);
+}
+
+.starter-btn-primary {
+  background: var(--starter-accent);
+  color: #0b0d12;
+  border-color: transparent;
+}
+
+.starter-btn-primary:hover {
+  filter: brightness(1.08);
+  border-color: transparent;
+}
+
+.starter-nav {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+  font-size: 14px;
+}
+
+.starter-nav a {
+  color: var(--starter-muted);
+}
+
+.starter-nav a.active {
+  color: var(--starter-fg);
+}
+
+code {
+  background: rgba(255, 255, 255, 0.06);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.9em;
+}

@@ -1,0 +1,10 @@
+---
+interface Props {
+  href: string;
+}
+
+const { href } = Astro.props;
+const isActive = Astro.url.pathname === href;
+---
+
+<a href={href} class={isActive ? "active" : ""}><slot /></a>

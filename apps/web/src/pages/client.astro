@@ -1,0 +1,76 @@
+---
+import Card from "@starter/ui/card.astro";
+import Layout from "@starter/ui/layout.astro";
+import Nav from "@starter/ui/nav.astro";
+import PageHeader from "@starter/ui/page-header.astro";
+
+// Page shell is prerendered — the worker isn't involved. The dynamic data
+// comes from fetch() calls that run in the browser after hydration.
+export const prerender = true;
+---
+
+<Layout title="Starter · client-fetch">
+  <Nav slot="nav" />
+  <PageHeader title="Client-side fetch">
+    Prerendered shell, live data pulled from <code>/api/hello</code> in the browser. Pairs a
+    cheap static page with on-demand dynamic data.
+  </PageHeader>
+
+  <Card title="Auto-fetched on load">
+    <p id="auto-status">loading…</p>
+    <p id="auto-time" style="color: var(--starter-muted); font-size: 13px;"></p>
+  </Card>
+
+  <Card title="On demand">
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <p id="manual-status">idle — click the button</p>
+      <button
+        id="manual-btn"
+        class="starter-btn starter-btn-primary"
+        style="align-self: flex-start;"
+      >
+        Fetch /api/hello/world
+      </button>
+    </div>
+  </Card>
+</Layout>
+
+<script>
+  interface HelloResponse {
+    message: string;
+    timestamp: number;
+  }
+
+  async function fetchJson<T>(url: string): Promise<T> {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return (await res.json()) as T;
+  }
+
+  (async () => {
+    const status = document.getElementById("auto-status");
+    const time = document.getElementById("auto-time");
+    if (!status || !time) return;
+    try {
+      const data = await fetchJson<HelloResponse>("/api/hello");
+      status.textContent = data.message;
+      time.textContent = `received ${new Date(data.timestamp).toLocaleTimeString()}`;
+    } catch (e) {
+      status.textContent = `error: ${e instanceof Error ? e.message : "failed"}`;
+    }
+  })();
+
+  const manualBtn = document.getElementById("manual-btn");
+  const manualStatus = document.getElementById("manual-status");
+
+  manualBtn?.addEventListener("click", async () => {
+    if (!manualStatus) return;
+    manualStatus.textContent = "loading…";
+    try {
+      const data = await fetchJson<HelloResponse>("/api/hello/world");
+      manualStatus.textContent = `${data.message} (${new Date(data.timestamp).toLocaleTimeString()})`;
+    } catch (e) {
+      manualStatus.textContent = `error: ${e instanceof Error ? e.message : "failed"}`;
+    }
+  });
+</script>

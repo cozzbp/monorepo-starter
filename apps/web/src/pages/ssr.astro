@@ -1,0 +1,29 @@
+---
+import Card from "@starter/ui/card.astro";
+import Layout from "@starter/ui/layout.astro";
+import Nav from "@starter/ui/nav.astro";
+import PageHeader from "@starter/ui/page-header.astro";
+
+export const prerender = false;
+
+const now = new Date().toISOString();
+const userAgent = Astro.request.headers.get("user-agent") ?? "unknown";
+const country = Astro.request.headers.get("cf-ipcountry") ?? "—";
+---
+
+<Layout title="Starter · ssr">
+  <Nav slot="nav" />
+  <PageHeader title="SSR page">
+    Rendered per request. Has access to headers, cookies, and Cloudflare bindings. Reload to
+    see the timestamp change.
+  </PageHeader>
+
+  <Card title="Rendered at">
+    <p><code>{now}</code></p>
+  </Card>
+
+  <Card title="Request context">
+    <p><strong>User-Agent:</strong> <code>{userAgent}</code></p>
+    <p><strong>Country (CF-IPCountry):</strong> <code>{country}</code></p>
+  </Card>
+</Layout>

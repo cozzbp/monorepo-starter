@@ -1,0 +1,46 @@
+---
+import type { HelloResponse } from "@starter/types";
+import Card from "@starter/ui/card.astro";
+import Layout from "@starter/ui/layout.astro";
+import Nav from "@starter/ui/nav.astro";
+import PageHeader from "@starter/ui/page-header.astro";
+
+export const prerender = false;
+
+let hello: HelloResponse | null = null;
+let error: string | null = null;
+
+try {
+  const res = await fetch(new URL("/api/hello", Astro.url.origin));
+  if (res.ok) hello = (await res.json()) as HelloResponse;
+  else error = `HTTP ${res.status}`;
+} catch (e) {
+  error = e instanceof Error ? e.message : "request failed";
+}
+---
+
+<Layout title="Starter · web">
+  <Nav slot="nav" />
+  <PageHeader title="Astro shell">
+    Served from <code>example.com/*</code>. Catches everything the API and app workers don't.
+  </PageHeader>
+
+  <Card title="API response (SSR)">
+    {error && <p>error: {error}</p>}
+    {hello && <p>{hello.message}</p>}
+    {!hello && !error && <p>no data</p>}
+  </Card>
+
+  <Card title="Routing">
+    <p>
+      Four workers share <code>example.com</code> via Cloudflare route matching. More-specific
+      patterns win:
+    </p>
+    <ul>
+      <li><code>/api/*</code> → <code>@starter/api</code> (Hono)</li>
+      <li><code>/game/*</code> → <code>@starter/game</code> (Vite SPA)</li>
+      <li><code>/test-micro/*</code> → <code>@starter/test-micro</code> (Astro micro)</li>
+      <li><code>/*</code> → <code>@starter/web</code> (this Astro shell)</li>
+    </ul>
+  </Card>
+</Layout>
