@@ -9,3 +9,8 @@ dist
 .env.local
 *.log
 .DS_Store
+
+# Rust / wasm-pack
+target/
+pkg/
+Cargo.lock

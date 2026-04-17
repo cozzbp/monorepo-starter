@@ -1,0 +1,12 @@
+{
+  "name": "@starter/game-core",
+  "private": true,
+  "exports": {
+    "./wasm": "./pkg/game_core.wasm"
+  },
+  "files": ["pkg"],
+  "scripts": {
+    "build": "node build.mjs",
+    "clean": "node -e \"require('node:fs').rmSync('pkg',{recursive:true,force:true});require('node:fs').rmSync('target',{recursive:true,force:true})\""
+  }
+}

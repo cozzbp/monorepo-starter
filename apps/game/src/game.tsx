@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { loadPhysics, pipeCollides } from "./physics.js";
 
 const FISH_SIZE = 48;
 const FISH_X = 140;
@@ -25,6 +26,7 @@ function rand(min: number, max: number): number {
 
 export function Game() {
   const [phase, setPhase] = useState<Phase>("idle");
+  const [wasmReady, setWasmReady] = useState(false);
   const [score, setScore] = useState(0);
   const [fishY, setFishY] = useState(200);
   const [fishVy, setFishVy] = useState(0);
@@ -61,6 +63,7 @@ export function Game() {
 
   const flap = useCallback(() => {
     if (phaseRef.current === "idle") {
+      if (!wasmReady) return;
       start();
       setFishVy(FLAP_VELOCITY);
       return;
@@ -68,7 +71,12 @@ export function Game() {
     if (phaseRef.current === "playing") {
       setFishVy(FLAP_VELOCITY);
     }
-  }, [start]);
+  }, [start, wasmReady]);
+
+  // Instantiate the wasm module once on mount.
+  useEffect(() => {
+    loadPhysics().then(() => setWasmReady(true));
+  }, []);
 
   // Input: click, tap, spacebar all flap.
   useEffect(() => {
@@ -101,7 +109,7 @@ export function Game() {
       const dt = Math.min(0.033, (now - last) / 1000);
       last = now;
 
-      // Physics.
+      // Physics (plain JS — a handful of arithmetic ops).
       const nextVy = fishVyRef.current + GRAVITY * dt;
       const nextY = fishYRef.current + nextVy * dt;
       fishVyRef.current = nextVy;
@@ -144,16 +152,9 @@ export function Game() {
       pipesRef.current = moved;
       setPipes(moved);
 
-      // Collision: fish AABB vs each pipe's top and bottom rectangles.
-      const fishLeft = FISH_X;
-      const fishRight = FISH_X + FISH_SIZE;
-      const fishTop = nextY;
-      const fishBottom = nextY + FISH_SIZE;
+      // Collision — handed off to the Rust/WASM core.
       for (const p of moved) {
-        if (p.x + PIPE_WIDTH < fishLeft || p.x > fishRight) continue;
-        const gapTop = p.gapY - PIPE_GAP / 2;
-        const gapBottom = p.gapY + PIPE_GAP / 2;
-        if (fishTop < gapTop || fishBottom > gapBottom) {
+        if (pipeCollides(FISH_X, nextY, FISH_SIZE, p.x, PIPE_WIDTH, p.gapY, PIPE_GAP)) {
           setPhase("over");
           return;
         }
@@ -199,8 +200,14 @@ export function Game() {
       {phase === "idle" && (
         <Overlay>
           <h1>flappy fish</h1>
-          <p>click, tap, or press space to flap.</p>
-          <p className="game-hint">(first flap starts the game)</p>
+          {wasmReady ? (
+            <>
+              <p>click, tap, or press space to flap.</p>
+              <p className="game-hint">(first flap starts the game)</p>
+            </>
+          ) : (
+            <p className="game-hint">loading physics…</p>
+          )}
         </Overlay>
       )}
 

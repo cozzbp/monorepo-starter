@@ -13,6 +13,7 @@ apps/
 packages/
   ui/          Shared Astro components + CSS
   types/       Shared TypeScript types
+  game-core/   Rust → WASM physics/collision for apps/game
 ```
 
 ## What's demonstrated
@@ -21,6 +22,7 @@ packages/
 - **Dev proxy** on `localhost:4321` mirroring the prod route layout.
 - **Shared Astro components** across the two Astro apps (layout, nav, card, page-header).
 - **Shared TypeScript types** across Astro pages and the Hono API.
+- **Rust → WASM module** (`packages/game-core`) consumed by the Vite app.
 - **SSR vs prerendered static pages** side-by-side, each marked explicitly.
 - **Client-side XHR** from a prerendered Astro page (`/client`).
 - **Per-app independent deploys** via parallel GitHub Actions jobs.
@@ -42,10 +44,14 @@ Adding another micro-app is just another entry in `apps/` with its own `routes` 
 
 ## Local dev
 
+One-time: [install rustup](https://rustup.rs/) (needed to build the wasm module in `packages/game-core`). Then:
+
 ```bash
 pnpm install
 pnpm dev
 ```
+
+Turbo knows `@starter/game#dev` depends on `@starter/game-core#build`, so the wasm module is compiled automatically before Vite starts — no manual build step. The build script also runs `rustup target add wasm32-unknown-unknown` on your behalf.
 
 Turbo runs every app in parallel. The `web` Astro app acts as a dev-time reverse proxy so `http://localhost:4321` mirrors the production route layout — one origin, everything reachable:
 
@@ -129,6 +135,28 @@ import Card from "@starter/ui/card.astro";
 
 Both packages export raw source — no build step. Astro, Vite, and Wrangler all compile TypeScript themselves, so changes show up instantly.
 
+## Rust → WASM (`packages/game-core`)
+
+The flappy fish in `apps/game` offloads its pipe-collision check to a tiny Rust crate compiled to WASM. Deliberately minimal: no `wasm-bindgen`, no `wasm-pack`, no bundler plugins.
+
+- **Crate**: [`packages/game-core/src/lib.rs`](packages/game-core/src/lib.rs) — a single `#[no_mangle] extern "C" fn pipe_collides(...)`, compiled as a `cdylib`.
+- **Build**: `cargo build --release --target wasm32-unknown-unknown`, then the `.wasm` is copied to `pkg/`. Output is git-ignored.
+- **Package entry**: `@starter/game-core` exports only `./wasm` — no JS, no types, just the `.wasm` file:
+  ```jsonc
+  "exports": { "./wasm": "./pkg/game_core.wasm" }
+  ```
+- **Consumed by**: [`apps/game/src/physics.ts`](apps/game/src/physics.ts), which uses Vite's native `?url` import to get a hashed asset URL and instantiates with `WebAssembly.instantiateStreaming`:
+  ```ts
+  import wasmUrl from "@starter/game-core/wasm?url";
+  const { instance } = await WebAssembly.instantiateStreaming(fetch(wasmUrl));
+  ```
+- **Turbo wiring**: `apps/game`'s `build` depends on `^build`, so Turbo builds `@starter/game-core` first automatically.
+- **CI**: the `deploy-game` job adds the `wasm32-unknown-unknown` target via `dtolnay/rust-toolchain`, then caches `target/` with `Swatinem/rust-cache`.
+
+The output `.wasm` for this one function weighs ~200 bytes. Any shape of function signature involving primitive numbers is this easy; once you need to return structs or share strings, that's when `wasm-bindgen` starts to earn its complexity.
+
+Prerequisite for local dev: a Rust toolchain. See the [Local dev](#local-dev) section.
+
 ## Adding a new worker
 
 Pick a template that matches the app type:
@@ -136,6 +164,7 @@ Pick a template that matches the app type:
 - **HTTP API** — copy `apps/api/` (Hono on Wrangler).
 - **Astro page app** (SSR + static) — copy `apps/test-micro/`.
 - **SPA / rich client app** — copy `apps/game/` (Vite + React + assets worker).
+- **Non-JS compiled module** — copy `packages/game-core/` (Rust + wasm-pack).
 
 Then:
 
